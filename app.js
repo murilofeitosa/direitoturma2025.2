@@ -401,7 +401,6 @@
         <span class="t-dt">${fmtShort.format(s.ini)} – ${fmtShort.format(s.fim)}</span>
         ${s.oficial ? `<span class="badge-of" title="Datas do calendário oficial">oficial</span>` : ""}
       </li>`).join("");
-    if (C.instituicao) $("foot-inst").textContent = C.instituicao;
 
     $("marcos").innerHTML = C.marcos.map((m) => {
       const s = sems[m.semestre - 1];

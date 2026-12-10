@@ -275,6 +275,9 @@ h1 {
 
 .foot { margin-top: 28px; text-align: center; font-size: 12px; color: var(--muted); }
 .foot p { margin: 4px 0; }
+.foot-autor { font-size: 13px; color: var(--ink); }
+.foot a { color: var(--gold); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); }
+.foot a:hover { border-bottom-color: var(--gold); }
 code { font-family: ui-monospace, monospace; padding: 1px 6px; border-radius: 6px; background: var(--line); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
