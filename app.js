@@ -19,6 +19,60 @@
   const total = sems.length;
   const CURSO_FIM = sems[total - 1].fim;
   const LETIVO_TOTAL = sems.reduce((a, s) => a + (s.fim - s.ini), 0);
+  const CALS = C.calendarios || {};
+
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  // "AAAA-MM-DD" do dia em Fortaleza
+  const dayKey = (d) => new Date(d.getTime() - 3 * 36e5).toISOString().slice(0, 10);
+  // Date ao meio-dia UTC de uma chave (seguro para somar dias)
+  const keyDate = (k) => new Date(k + "T12:00:00Z");
+  const addDays = (k, n) => new Date(keyDate(k).getTime() + n * DAY).toISOString().slice(0, 10);
+  const diffDays = (a, b) => Math.round((keyDate(b) - keyDate(a)) / DAY);
+  const dd = (k) => k.slice(8, 10) + "/" + k.slice(5, 7);
+  const DOW = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  const dowOf = (k) => keyDate(k).getUTCDay();
+
+  /* ---------- feriados ---------- */
+
+  function pascoa(y) { // algoritmo de Meeus/Jones/Butcher
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+    return `${y}-${pad(mes)}-${pad(dia)}`;
+  }
+
+  const FERIADOS = new Set();
+  if (C.descontarFeriados !== false) {
+    const anos = new Set(C.semestres.flatMap((s) => [s.inicio.slice(0, 4), s.fim.slice(0, 4)]));
+    for (const y of anos) {
+      ["01-01", "03-19", "03-25", "04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20", "12-25"]
+        .forEach((md) => FERIADOS.add(`${y}-${md}`));
+      const p = pascoa(+y);
+      [-48, -47, -2, 60].forEach((n) => FERIADOS.add(addDays(p, n))); // Carnaval, Sexta Santa, Corpus Christi
+    }
+  }
+
+  /* ---------- calendários oficiais ---------- */
+
+  function diasDoEvento(e) {
+    if (e.dias) return e.dias.slice();
+    if (e.data) return [e.data];
+    const out = [];
+    for (let k = e.inicio; k <= e.fim; k = addDays(k, 1)) out.push(k);
+    return out;
+  }
+
+  const calEventos = {};
+  for (const [cod, cal] of Object.entries(CALS)) {
+    calEventos[cod] = cal.eventos.map((e) => {
+      const dias = diasDoEvento(e);
+      const ev = { ...e, dias, ini: e.inicio || e.data || dias[0], fimK: e.fim || e.data || dias[dias.length - 1] };
+      if (e.tipo === "feriado") dias.forEach((k) => FERIADOS.add(k));
+      return ev;
+    }).sort((a, b) => a.ini.localeCompare(b.ini));
+  }
 
   /* ---------- cálculo ---------- */
 
@@ -57,8 +111,8 @@
       if (s.fim < now) continue;
       const start = new Date(Math.max(s.ini, now));
       for (let d = new Date(start); d <= s.fim; d = new Date(d.getTime() + DAY)) {
-        const dow = new Date(d.getTime() - 3 * 36e5).getUTCDay(); // dia da semana em Fortaleza
-        if (C.diasDeAula.includes(dow)) count++;
+        const k = dayKey(d); // dia em Fortaleza
+        if (C.diasDeAula.includes(dowOf(k)) && !FERIADOS.has(k)) count++;
       }
     }
     return count;
@@ -117,12 +171,12 @@
     if (sit.tipo === "aula") {
       const s = sit.sem;
       const p = ((now - s.ini) / (s.fim - s.ini)) * 100;
-      const rest = Math.ceil((s.fim - now) / DAY);
+      const rest = diffDays(dayKey(now), dayKey(s.fim));
       chip.textContent = "Em aula";
       chip.className = "chip chip-on";
       t.textContent = `${s.n}º semestre · ${s.codigo}`;
       setBar("bar-sem", "fill-sem", p);
-      txt.textContent = `${Math.round(p)}% concluído · faltam ${rest} ${plural(rest, "dia", "dias")} para encerrar o semestre.`;
+      txt.textContent = `${Math.round(p)}% concluído · ${rest === 0 ? "o semestre encerra hoje." : `faltam ${rest} ${plural(rest, "dia", "dias")} para encerrar o semestre.`}`;
     } else if (sit.tipo === "recesso") {
       const rest = Math.ceil((sit.prox.ini - now) / DAY);
       chip.textContent = "Recesso";
@@ -165,10 +219,172 @@
         : dias === 1 ? "amanhã" : `em ${fmtNum.format(dias)} dias`;
     });
 
+    renderCalendario(now);
+
     const b = breakdown(now, done ? now : CURSO_FIM);
     $("resumo-sr").textContent = done
       ? "Curso concluído."
       : `Faltam ${b.anos} anos, ${b.meses} meses e ${b.dias} dias para a formatura.`;
+  }
+
+  /* ---------- calendário acadêmico ---------- */
+
+  const TIPOS = {
+    "pedagogico": "Encontro pedagógico",
+    "aula-magna": "Aula magna",
+    "jornada": "Jornada de Direito Civil",
+    "prova": "Semana de prova",
+    "conejur": "CONEJUR",
+    "simulado": "Simulados",
+    "feriado": "Feriados",
+    "reposicao": "Reposições",
+    "finais": "Finais",
+    "evento": "Eventos"
+  };
+  const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+  let mostrarPassados = false;
+  let calAtual = null;
+
+  function escolherCalendario(now) {
+    const codigos = Object.keys(CALS).sort();
+    if (!codigos.length) return null;
+    const sit = situacao(now);
+    const alvo = sit.tipo === "aula" ? sit.sem.codigo : sit.prox ? sit.prox.codigo : null;
+    if (alvo && CALS[alvo]) return { cod: alvo, aguardando: null };
+    const passados = codigos.filter((c) => !alvo || c < alvo);
+    const cod = passados.length ? passados[passados.length - 1] : codigos[0];
+    return { cod, aguardando: alvo && alvo !== cod ? alvo : null };
+  }
+
+  function periodoTxt(e) {
+    if (e.ini === e.fimK) return `${DOW[dowOf(e.ini)]}, ${dd(e.ini)}`;
+    const sep = diffDays(e.ini, e.fimK) === 1 ? " e " : " a ";
+    return e.ini.slice(5, 7) === e.fimK.slice(5, 7)
+      ? `${e.ini.slice(8, 10)}${sep}${dd(e.fimK)}`
+      : `${dd(e.ini)}${sep}${dd(e.fimK)}`;
+  }
+
+  function statusEv(e, hoje) {
+    if (e.fimK < hoje) return { cls: "passado", txt: "encerrado" };
+    if (e.ini <= hoje) {
+      const r = diffDays(hoje, e.fimK);
+      return { cls: "agora", txt: r === 0 ? "hoje" : `até ${dd(e.fimK)}` };
+    }
+    const n = diffDays(hoje, e.ini);
+    return { cls: "futuro", txt: n === 1 ? "amanhã" : `em ${n} dias` };
+  }
+
+  function renderCalendario(now) {
+    const esc_ = escolherCalendario(now);
+    if (!esc_) return;
+    const { cod, aguardando } = esc_;
+    const cal = CALS[cod], evs = calEventos[cod], hoje = dayKey(now);
+    $("cal-card").hidden = false;
+    $("cal-sem").textContent = cod;
+    $("cal-fonte").textContent = `Fonte: ${cal.fonte}`;
+    const aviso = $("cal-aviso");
+    aviso.hidden = !aguardando;
+    if (aguardando) aviso.textContent = `O calendário oficial de ${aguardando} ainda não foi cadastrado — exibindo ${cod}.`;
+
+    // destaques: acontecendo agora + próximo
+    const agora = evs.filter((e) => e.ini <= hoje && e.fimK >= hoje);
+    const prox = evs.find((e) => e.ini > hoje);
+    const sem = sems.find((s) => s.codigo === cod);
+    const cards = agora.map((e) => ({ e, rot: "Acontecendo agora", st: statusEv(e, hoje) }));
+    if (prox) cards.push({ e: prox, rot: "Próximo", st: statusEv(prox, hoje) });
+    let html = cards.map(({ e, rot, st }) => `
+      <div class="destaque t-${esc(e.tipo)}">
+        <span class="d-rot">${rot}</span>
+        <strong>${esc(e.titulo)}</strong>
+        <span class="d-info">${periodoTxt(e)} · <b>${st.txt}</b></span>
+      </div>`).join("");
+    if (sem && sem.fim > now) {
+      const n = diffDays(hoje, dayKey(sem.fim));
+      html += `
+      <div class="destaque t-fim">
+        <span class="d-rot">Fim do semestre ${esc(cod)}</span>
+        <strong>${n <= 0 ? "Hoje!" : `${n} ${plural(n, "dia", "dias")}`}</strong>
+        <span class="d-info">${DOW[dowOf(dayKey(sem.fim))]}, ${fmtLong.format(sem.fim)}</span>
+      </div>`;
+    }
+    $("cal-destaques").innerHTML = html;
+
+    // grade dos meses (só reconstrói se o dia ou o calendário mudou)
+    const assinatura = cod + hoje;
+    if (calAtual !== assinatura) {
+      calAtual = assinatura;
+      const porDia = {};
+      evs.forEach((e) => e.dias.forEach((k) => (porDia[k] = porDia[k] || []).push(e)));
+      const meses = cal.meses || [...new Set(evs.map((e) => e.ini.slice(0, 7)))];
+      $("cal-meses").innerHTML = meses.map((ym) => {
+        const [y, m] = ym.split("-").map(Number);
+        const primeiro = `${ym}-01`;
+        const nDias = new Date(Date.UTC(y, m, 0)).getUTCDate();
+        let cells = "";
+        for (let i = 0; i < dowOf(primeiro); i++) cells += `<span class="cd vazio"></span>`;
+        for (let d = 1; d <= nDias; d++) {
+          const k = `${ym}-${pad(d)}`;
+          const es = porDia[k] || [];
+          const tipo = es.some((e) => e.tipo === "feriado") ? "feriado" : es[0] && es[0].tipo;
+          const cls = ["cd", tipo ? `t-${tipo} marcado` : "", k === hoje ? "hoje" : "", k < hoje ? "passou" : ""].join(" ").trim();
+          const tit = es.map((e) => e.titulo).join(" · ");
+          cells += `<span class="${cls}"${tit ? ` title="${esc(dd(k) + " — " + tit)}"` : ""}>${d}</span>`;
+        }
+        return `
+        <div class="mes${ym === hoje.slice(0, 7) ? " mes-atual" : ""}">
+          <h4>${MESES[m - 1]}</h4>
+          <div class="grade">${["D", "S", "T", "Q", "Q", "S", "S"].map((l) => `<span class="cw">${l}</span>`).join("")}${cells}</div>
+        </div>`;
+      }).join("");
+
+      const usados = [...new Set(evs.map((e) => e.tipo))];
+      $("cal-legenda").innerHTML = usados.map((t) => `<li><span class="sw t-${esc(t)}"></span>${esc(TIPOS[t] || t)}</li>`).join("");
+    }
+
+    // lista
+    const lista = evs.filter((e) => mostrarPassados || e.fimK >= hoje);
+    $("cal-lista").innerHTML = lista.length ? lista.map((e) => {
+      const st = statusEv(e, hoje);
+      return `
+      <li class="ev ${st.cls}">
+        <span class="sw t-${esc(e.tipo)}" aria-hidden="true"></span>
+        <span class="ev-dt">${periodoTxt(e)}</span>
+        <span class="ev-t">${esc(e.titulo)}</span>
+        <span class="ev-st">${st.txt}</span>
+      </li>`;
+    }).join("") : `<li class="ev vazio-lista">Nenhum evento pendente neste semestre. Bom descanso! 🌴</li>`;
+    const pend = evs.filter((e) => e.fimK < hoje).length;
+    $("cal-toggle").textContent = mostrarPassados ? "Ocultar encerrados" : `Mostrar encerrados (${pend})`;
+    $("cal-toggle").setAttribute("aria-pressed", String(mostrarPassados));
+    $("cal-toggle").hidden = pend === 0;
+  }
+
+  function baixarICS() {
+    const esc_ = escolherCalendario(new Date());
+    if (!esc_) return;
+    const { cod } = esc_;
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    const icsTxt = (t) => String(t).replace(/[\\,;]/g, (c) => "\\" + c);
+    const linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Direito " + C.turma + "//Calendario " + cod + "//PT", "CALSCALE:GREGORIAN", "X-WR-CALNAME:" + icsTxt(`${C.curso} ${C.turma} · Calendário ${cod}`), "X-WR-TIMEZONE:America/Fortaleza"];
+    calEventos[cod].forEach((e, i) => {
+      linhas.push("BEGIN:VEVENT",
+        `UID:${cod}-${i}-${e.ini}@direito${C.turma}`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${e.ini.replace(/-/g, "")}`,
+        `DTEND;VALUE=DATE:${addDays(e.fimK, 1).replace(/-/g, "")}`,
+        `SUMMARY:${icsTxt(e.titulo)}`,
+        `CATEGORIES:${icsTxt(TIPOS[e.tipo] || e.tipo)}`,
+        "TRANSP:TRANSPARENT",
+        "END:VEVENT");
+    });
+    linhas.push("END:VCALENDAR");
+    const blob = new Blob([linhas.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `calendario-unific-${cod}.ics`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   function buildStatic() {
@@ -183,7 +399,9 @@
         <span class="dot">${s.n}</span>
         <span class="t-cod">${s.codigo}</span>
         <span class="t-dt">${fmtShort.format(s.ini)} – ${fmtShort.format(s.fim)}</span>
+        ${s.oficial ? `<span class="badge-of" title="Datas do calendário oficial">oficial</span>` : ""}
       </li>`).join("");
+    if (C.instituicao) $("foot-inst").textContent = C.instituicao;
 
     $("marcos").innerHTML = C.marcos.map((m) => {
       const s = sems[m.semestre - 1];
@@ -203,6 +421,19 @@
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("tema", next); } catch (e) {}
+  });
+
+  $("cal-toggle").addEventListener("click", () => { mostrarPassados = !mostrarPassados; renderCalendario(new Date()); });
+  $("cal-ics").addEventListener("click", baixarICS);
+
+  $("share").addEventListener("click", async () => {
+    const dados = { title: document.title, text: `Quanto falta para a formatura da turma ${C.turma}?`, url: location.href };
+    try {
+      if (navigator.share) { await navigator.share(dados); return; }
+      await navigator.clipboard.writeText(location.href);
+      const b = $("share"); b.classList.add("ok"); b.title = "Link copiado!";
+      setTimeout(() => { b.classList.remove("ok"); b.title = "Compartilhar"; }, 1800);
+    } catch (e) {}
   });
 
   /* ---------- loop de atualização automática ---------- */
