@@ -127,107 +127,6 @@
     return { tipo: "recesso", prox, ant: sems[prox.n - 2] };
   }
 
-  /* ---------- render ---------- */
-
-  function setBar(barId, fillId, pct) {
-    $(fillId).style.width = pct.toFixed(2) + "%";
-    $(barId).setAttribute("aria-valuenow", Math.round(pct));
-  }
-
-  function renderCountdown(now) {
-    const b = breakdown(now, CURSO_FIM > now ? CURSO_FIM : now);
-    $("c-anos").textContent = b.anos;
-    $("c-meses").textContent = b.meses;
-    $("c-dias").textContent = b.dias;
-    $("c-horas").textContent = pad(b.horas);
-    $("c-min").textContent = pad(b.min);
-    $("c-seg").textContent = pad(b.seg);
-    $("l-anos").textContent = plural(b.anos, "ano", "anos");
-    $("l-meses").textContent = plural(b.meses, "mês", "meses");
-    $("l-dias").textContent = plural(b.dias, "dia", "dias");
-    $("l-horas").textContent = plural(b.horas, "hora", "horas");
-    return b;
-  }
-
-  function renderSlow(now) {
-    const done = now > CURSO_FIM;
-    const pct = (letivoDecorrido(now) / LETIVO_TOTAL) * 100;
-    const diasRest = done ? 0 : Math.ceil((CURSO_FIM - now) / DAY);
-    const concluidos = sems.filter((s) => s.fim < now).length;
-    const sit = situacao(now);
-
-    $("pct").textContent = pct.toFixed(1).replace(".", ",") + "%";
-    setBar("bar", "fill", pct);
-    $("prog-txt").textContent = done
-      ? "Curso concluído. Parabéns, bacharel(a)! 🎓"
-      : `${pct.toFixed(1).replace(".", ",")}% do tempo letivo já ficou para trás.`;
-
-    $("s-dias").textContent = fmtNum.format(diasRest);
-    $("s-sem").textContent = fmtNum.format(Math.ceil(diasRest / 7));
-    $("s-aula").textContent = fmtNum.format(diasDeAulaRestantes(now));
-    $("s-semestres").textContent = `${concluidos}/${total}`;
-
-    const chip = $("atual-chip"), t = $("atual-t"), txt = $("atual-txt");
-    if (sit.tipo === "aula") {
-      const s = sit.sem;
-      const p = ((now - s.ini) / (s.fim - s.ini)) * 100;
-      const rest = diffDays(dayKey(now), dayKey(s.fim));
-      chip.textContent = "Em aula";
-      chip.className = "chip chip-on";
-      t.textContent = `${s.n}º semestre · ${s.codigo}`;
-      setBar("bar-sem", "fill-sem", p);
-      txt.textContent = `${Math.round(p)}% concluído · ${rest === 0 ? "o semestre encerra hoje." : `faltam ${rest} ${plural(rest, "dia", "dias")} para encerrar o semestre.`}`;
-    } else if (sit.tipo === "recesso") {
-      const rest = Math.ceil((sit.prox.ini - now) / DAY);
-      chip.textContent = "Recesso";
-      chip.className = "chip chip-rest";
-      t.textContent = `${sit.ant.codigo} concluído — descanse!`;
-      setBar("bar-sem", "fill-sem", 100);
-      txt.textContent = `O ${sit.prox.n}º semestre (${sit.prox.codigo}) começa em ${rest} ${plural(rest, "dia", "dias")}.`;
-    } else if (sit.tipo === "antes") {
-      const rest = Math.ceil((sit.prox.ini - now) / DAY);
-      chip.textContent = "Em breve";
-      chip.className = "chip chip-rest";
-      t.textContent = `As aulas começam em ${rest} ${plural(rest, "dia", "dias")}`;
-      setBar("bar-sem", "fill-sem", 0);
-      txt.textContent = "";
-    } else {
-      chip.textContent = "Formado(a)";
-      chip.className = "chip chip-on";
-      t.textContent = "Missão cumprida 🎓";
-      setBar("bar-sem", "fill-sem", 100);
-      txt.textContent = "";
-    }
-
-    // linha do tempo
-    document.querySelectorAll("#timeline li").forEach((li, i) => {
-      const s = sems[i];
-      const state = now > s.fim ? "done" : now >= s.ini ? "current" : "future";
-      li.className = state;
-      if (state === "current") li.setAttribute("aria-current", "step");
-      else li.removeAttribute("aria-current");
-    });
-
-    // marcos
-    document.querySelectorAll("#marcos li").forEach((li) => {
-      const when = new Date(+li.dataset.ts);
-      const passou = when < now;
-      li.classList.toggle("done", passou);
-      const dias = Math.ceil((when - now) / DAY);
-      li.querySelector(".m-status").textContent = passou
-        ? "concluído"
-        : dias === 1 ? "amanhã" : `em ${fmtNum.format(dias)} dias`;
-    });
-
-    renderHorario(now);
-    renderCalendario(now);
-
-    const b = breakdown(now, done ? now : CURSO_FIM);
-    $("resumo-sr").textContent = done
-      ? "Curso concluído."
-      : `Faltam ${b.anos} anos, ${b.meses} meses e ${b.dias} dias para a formatura.`;
-  }
-
   /* ---------- calendário acadêmico ---------- */
 
   const TIPOS = {
@@ -276,90 +175,6 @@
     return { cls: "futuro", txt: n === 1 ? "amanhã" : `em ${n} dias` };
   }
 
-  function renderCalendario(now) {
-    const esc_ = escolherCalendario(now);
-    if (!esc_) return;
-    const { cod, aguardando } = esc_;
-    const cal = CALS[cod], evs = calEventos[cod], hoje = dayKey(now);
-    $("cal-card").hidden = false;
-    $("cal-sem").textContent = cod;
-    $("cal-fonte").textContent = `Fonte: ${cal.fonte}`;
-    const aviso = $("cal-aviso");
-    aviso.hidden = !aguardando;
-    if (aguardando) aviso.textContent = `O calendário oficial de ${aguardando} ainda não foi cadastrado — exibindo ${cod}.`;
-
-    // destaques: acontecendo agora + próximo
-    const agora = evs.filter((e) => e.ini <= hoje && e.fimK >= hoje);
-    const prox = evs.find((e) => e.ini > hoje);
-    const sem = sems.find((s) => s.codigo === cod);
-    const cards = agora.map((e) => ({ e, rot: "Acontecendo agora", st: statusEv(e, hoje) }));
-    if (prox) cards.push({ e: prox, rot: "Próximo", st: statusEv(prox, hoje) });
-    let html = cards.map(({ e, rot, st }) => `
-      <div class="destaque t-${esc(e.tipo)}">
-        <span class="d-rot">${rot}</span>
-        <strong>${esc(e.titulo)}</strong>
-        <span class="d-info">${periodoTxt(e)} · <b>${st.txt}</b></span>
-      </div>`).join("");
-    if (sem && sem.fim > now) {
-      const n = diffDays(hoje, dayKey(sem.fim));
-      html += `
-      <div class="destaque t-fim">
-        <span class="d-rot">Fim do semestre ${esc(cod)}</span>
-        <strong>${n <= 0 ? "Hoje!" : `${n} ${plural(n, "dia", "dias")}`}</strong>
-        <span class="d-info">${DOW[dowOf(dayKey(sem.fim))]}, ${fmtLong.format(sem.fim)}</span>
-      </div>`;
-    }
-    $("cal-destaques").innerHTML = html;
-
-    // grade dos meses (só reconstrói se o dia ou o calendário mudou)
-    const assinatura = cod + hoje;
-    if (calAtual !== assinatura) {
-      calAtual = assinatura;
-      const porDia = {};
-      evs.forEach((e) => e.dias.forEach((k) => (porDia[k] = porDia[k] || []).push(e)));
-      const meses = cal.meses || [...new Set(evs.map((e) => e.ini.slice(0, 7)))];
-      $("cal-meses").innerHTML = meses.map((ym) => {
-        const [y, m] = ym.split("-").map(Number);
-        const primeiro = `${ym}-01`;
-        const nDias = new Date(Date.UTC(y, m, 0)).getUTCDate();
-        let cells = "";
-        for (let i = 0; i < dowOf(primeiro); i++) cells += `<span class="cd vazio"></span>`;
-        for (let d = 1; d <= nDias; d++) {
-          const k = `${ym}-${pad(d)}`;
-          const es = porDia[k] || [];
-          const tipo = es.some((e) => e.tipo === "feriado") ? "feriado" : es[0] && es[0].tipo;
-          const cls = ["cd", tipo ? `t-${tipo} marcado` : "", k === hoje ? "hoje" : "", k < hoje ? "passou" : ""].join(" ").trim();
-          const tit = es.map((e) => e.titulo).join(" · ");
-          cells += `<span class="${cls}"${tit ? ` title="${esc(dd(k) + " — " + tit)}"` : ""}>${d}</span>`;
-        }
-        return `
-        <div class="mes${ym === hoje.slice(0, 7) ? " mes-atual" : ""}">
-          <h4>${MESES[m - 1]}</h4>
-          <div class="grade">${["D", "S", "T", "Q", "Q", "S", "S"].map((l) => `<span class="cw">${l}</span>`).join("")}${cells}</div>
-        </div>`;
-      }).join("");
-
-      const usados = [...new Set(evs.map((e) => e.tipo))];
-      $("cal-legenda").innerHTML = usados.map((t) => `<li><span class="sw t-${esc(t)}"></span>${esc(TIPOS[t] || t)}</li>`).join("");
-    }
-
-    // lista
-    const lista = evs.filter((e) => mostrarPassados || e.fimK >= hoje);
-    $("cal-lista").innerHTML = lista.length ? lista.map((e) => {
-      const st = statusEv(e, hoje);
-      return `
-      <li class="ev ${st.cls}">
-        <span class="sw t-${esc(e.tipo)}" aria-hidden="true"></span>
-        <span class="ev-dt">${periodoTxt(e)}</span>
-        <span class="ev-t">${esc(e.titulo)}</span>
-        <span class="ev-st">${st.txt}</span>
-      </li>`;
-    }).join("") : `<li class="ev vazio-lista">Nenhum evento pendente neste semestre. Bom descanso! 🌴</li>`;
-    const pend = evs.filter((e) => e.fimK < hoje).length;
-    $("cal-toggle").textContent = mostrarPassados ? "Ocultar encerrados" : `Mostrar encerrados (${pend})`;
-    $("cal-toggle").setAttribute("aria-pressed", String(mostrarPassados));
-    $("cal-toggle").hidden = pend === 0;
-  }
 
   /* ---------- horário das aulas ---------- */
 
@@ -392,62 +207,265 @@
     return null;
   }
 
-  function renderHorario(now) {
+
+  /* ---------- render ---------- */
+
+  const fmtDM = (d) => fmtLong.format(d).replace(/ de \d{4}$/, "");
+
+  function setBar(barId, fillId, pct) {
+    $(fillId).style.width = clamp(pct, 0, 100).toFixed(2) + "%";
+    $(barId).setAttribute("aria-valuenow", Math.round(pct));
+  }
+
+  function renderCountdown(now) {
+    const fim = CURSO_FIM > now ? CURSO_FIM : now;
+    const b = breakdown(now, fim);
+    $("c-anos").textContent = b.anos;
+    $("c-meses").textContent = b.meses;
+    $("c-dias").textContent = b.dias;
+    $("c-horas").textContent = b.horas;
+    $("c-min").textContent = pad(b.min);
+    $("c-seg").textContent = pad(b.seg);
+    $("l-anos").textContent = plural(b.anos, "ano", "anos");
+    $("l-meses").textContent = plural(b.meses, "mês", "meses");
+    $("l-dias").textContent = plural(b.dias, "dia", "dias");
+  }
+
+  // Título I: os artigos do dia
+  function renderArtigos(now) {
+    const done = now > CURSO_FIM;
+    const hoje = dayKey(now);
+    const diasRest = done ? 0 : diffDays(hoje, dayKey(CURSO_FIM));
+    $("c-total").textContent = fmtNum.format(diasRest);
+    $("c-total-l").textContent = done ? "Curso concluído. Parabéns, bacharéis!" : `${plural(diasRest, "dia", "dias")} para a formatura`;
+
+    const arts = [];
+    const ultimo = sems[total - 1];
+    arts.push(done
+      ? `A formatura da turma ${esc(C.turma)} foi prevista para <strong>${fmtLong.format(CURSO_FIM)}</strong>.`
+      : `A formatura da turma ${esc(C.turma)} está prevista para <strong>${fmtLong.format(CURSO_FIM)}</strong>, ao fim do ${ultimo.n}º semestre (${esc(ultimo.codigo)}).${ultimo.oficial ? "" : `<span class="nota">Data estimada; muda quando sair o calendário oficial de ${esc(ultimo.codigo)}.</span>`}`);
+
+    // próxima aula
+    const hc = escolherHorario(now);
+    if (hc && hc.emCurso) {
+      const p = proximaAula(hc.H, hc.sem, now);
+      if (p) {
+        const quando = p.i === 0 ? "hoje" : p.i === 1 ? "amanhã" : `${DIA_LONGO[dowOf(p.k)]}, ${dd(p.k)}`;
+        const prof = p.disc.professor ? `, com ${esc(p.disc.professor)}` : "";
+        arts.push(p.emAula
+          ? `<span class="art-ok">Em aula agora:</span> <strong>${esc(p.disc.nome)}</strong>${prof}.`
+          : `A próxima aula é <strong>${esc(p.disc.nome)}</strong>${prof}, ${quando} às ${hm(hc.H.blocos[p.b].inicio)}.`);
+      } else {
+        arts.push("Não há mais aulas regulares previstas neste semestre.");
+      }
+    }
+
+    // próximo evento do calendário
+    const cc = escolherCalendario(now);
+    if (cc) {
+      const evs = calEventos[cc.cod];
+      const agora = evs.filter((e) => e.ini <= hoje && e.fimK >= hoje);
+      const prox = evs.find((e) => e.ini > hoje);
+      const partes = [];
+      if (agora.length) partes.push(`Em andamento: ${agora.map((e) => `<strong>${esc(e.titulo)}</strong> (${statusEv(e, hoje).txt})`).join("; ")}.`);
+      if (prox) {
+        const n = diffDays(hoje, prox.ini);
+        partes.push(`${agora.length ? "Depois vem" : "O próximo evento é"} <strong>${esc(prox.titulo)}</strong>, ${periodoTxt(prox)}, ${n === 1 ? "amanhã" : `em ${n} dias`}.`);
+      }
+      if (partes.length) arts.push(partes.join(" "));
+    }
+
+    // semestre atual
+    const sit = situacao(now);
+    if (sit.tipo === "aula") {
+      const s = sit.sem;
+      const p = ((now - s.ini) / (s.fim - s.ini)) * 100;
+      const rest = diffDays(hoje, dayKey(s.fim));
+      arts.push(`O ${s.n}º semestre (${esc(s.codigo)}) está ${Math.round(p)}% concluído e ${rest === 0 ? "termina hoje" : `termina em ${fmtDM(s.fim)}, daqui a ${rest} ${plural(rest, "dia", "dias")}`}.<div class="barra" role="progressbar" aria-label="Progresso do semestre" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><div class="barra-fill" style="width:${p.toFixed(1)}%"></div></div>`);
+    } else if (sit.tipo === "recesso") {
+      const rest = diffDays(hoje, dayKey(sit.prox.ini));
+      arts.push(`Recesso: o ${sit.ant.codigo} terminou. O ${sit.prox.n}º semestre (${esc(sit.prox.codigo)}) começa em ${fmtDM(sit.prox.ini)}, daqui a ${rest} ${plural(rest, "dia", "dias")}${sit.prox.oficial ? "" : " (data estimada)"}.`);
+    } else if (sit.tipo === "antes") {
+      const rest = diffDays(hoje, dayKey(sit.prox.ini));
+      arts.push(`As aulas começam em ${rest} ${plural(rest, "dia", "dias")}.`);
+    }
+
+    $("artigos").innerHTML = arts.map((t, i) => `<li class="art"><p><span class="art-n">Art. ${i + 1}${i < 9 ? "º" : ""}</span> ${t}</p></li>`).join("");
+  }
+
+  // Título IV: o curso
+  function renderCurso(now) {
+    const done = now > CURSO_FIM;
+    const pct = (letivoDecorrido(now) / LETIVO_TOTAL) * 100;
+    const diasRest = done ? 0 : diffDays(dayKey(now), dayKey(CURSO_FIM));
+    const concluidos = sems.filter((s) => s.fim < now).length;
+
+    $("pct").textContent = pct.toFixed(1).replace(".", ",") + "%";
+    setBar("bar", "fill", pct);
+    $("prog-txt").textContent = done
+      ? "Curso concluído."
+      : `Conta só os dias dentro dos semestres; ${concluidos} de ${total} semestres já foram concluídos.`;
+
+    $("s-sem").textContent = fmtNum.format(Math.ceil(diasRest / 7));
+    $("s-aula").textContent = fmtNum.format(diasDeAulaRestantes(now));
+    $("s-semestres").textContent = `${concluidos} de ${total}`;
+
+    document.querySelectorAll("#timeline li").forEach((li, i) => {
+      const s = sems[i];
+      const state = now > s.fim ? "done" : now >= s.ini ? "current" : "future";
+      li.className = state;
+      if (state === "current") li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+      li.querySelector(".s-st").textContent = state === "done" ? "concluído" : state === "current" ? "em curso" : s.oficial ? "a cursar" : "previsto";
+    });
+
+    document.querySelectorAll("#marcos li").forEach((li) => {
+      const when = new Date(+li.dataset.ts);
+      const passou = when < now;
+      li.className = passou ? "done" : "";
+      const dias = diffDays(dayKey(now), dayKey(when));
+      li.querySelector(".s-st").textContent = passou ? "concluído" : dias === 1 ? "amanhã" : `em ${fmtNum.format(dias)} dias`;
+    });
+
+    const b = breakdown(now, done ? now : CURSO_FIM);
+    $("resumo-sr").textContent = done
+      ? "Curso concluído."
+      : `Faltam ${b.anos} anos, ${b.meses} meses e ${b.dias} dias para a formatura.`;
+  }
+
+  function renderSlow(now) {
+    renderArtigos(now);
+    renderHorario(now);
+    renderCalendario(now);
+    renderCurso(now);
+  }
+
+  /* ---------- Título II: horário ---------- */
+
+  const DIA_LONGO = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+
+  function escolherHorario(now) {
     const codigos = Object.keys(HORS).sort();
-    if (!codigos.length) return;
+    if (!codigos.length) return null;
     const sit = situacao(now);
     const alvo = sit.tipo === "aula" ? sit.sem.codigo : null;
     const cod = alvo && HORS[alvo] ? alvo : codigos.filter((c) => !alvo || c <= alvo).pop() || codigos[codigos.length - 1];
-    const H = HORS[cod], sem = sems.find((s) => s.codigo === cod), hoje = dayKey(now);
-    const emCurso = sem && now >= sem.ini && now <= sem.fim;
-    $("hor-card").hidden = false;
+    const sem = sems.find((s) => s.codigo === cod);
+    return { cod, H: HORS[cod], sem, emCurso: !!(sem && now >= sem.ini && now <= sem.fim) };
+  }
+
+  function renderHorario(now) {
+    const hc = escolherHorario(now);
+    if (!hc) return;
+    const { cod, H, sem, emCurso } = hc;
+    const hoje = dayKey(now);
+    $("horario").hidden = false;
     $("hor-sem").textContent = cod;
-    $("hor-chip").textContent = `${H.turno} · ${H.periodo}`;
+    $("hor-meta").textContent = `${H.turno} · ${H.periodo}${emCurso ? "" : sem && now > sem.fim ? " · semestre encerrado" : ""}.`;
 
     const p = emCurso ? proximaAula(H, sem, now) : null;
-    let txt;
-    if (!emCurso) txt = sem && now > sem.fim ? `O semestre ${cod} foi encerrado. Este era o horário da turma.` : `Horário previsto para ${cod}.`;
-    else if (!p) txt = "Não há mais aulas regulares previstas neste semestre.";
-    else {
-      const quando = p.i === 0 ? "hoje" : p.i === 1 ? "amanhã" : `${DOW[dowOf(p.k)]}, ${dd(p.k)}`;
-      const quem = p.disc.professor ? ` · ${esc(p.disc.professor)}` : "";
-      txt = p.emAula
-        ? `<span class="hor-live">Em aula agora</span> <strong>${esc(p.disc.nome)}</strong>${quem}`
-        : `Próxima aula: <strong>${esc(p.disc.nome)}</strong>${quem} · ${quando} às ${hm(H.blocos[p.b].inicio)}`;
-    }
-    $("hor-prox").innerHTML = txt;
-
-    const assinatura = cod + hoje + (p ? p.k + p.b : "");
+    const assinatura = cod + hoje + (p ? p.k + p.b + p.emAula : "");
     if (horAtual === assinatura) return;
     horAtual = assinatura;
+
     const diaHoje = emCurso ? (DIAS.find((d) => d[2] === dowOf(hoje)) || [])[0] : null;
-    const cel = (id, b, dia) => {
-      if (!id) return `<td class="hor-vazio">—</td>`;
-      const d = H.disciplinas[id];
-      const prox = p && p.b === b && DIAS.find((x) => x[2] === dowOf(p.k))[0] === dia && p.i === 0;
-      return `<td class="${dia === diaHoje ? "hoje" : ""}${prox ? " prox" : ""}"><strong>${esc(d.nome)}</strong>${d.professor ? `<small>${esc(d.professor)}</small>` : ""}</td>`;
-    };
+    const diaProx = p && p.i === 0 ? diaHoje : null;
+    const estado = (dia, b) => (diaProx === dia && p.b === b ? (p.emAula ? " agora" : " prox") : "");
+
     const linhas = H.blocos.map((bl, b) => `
         <tr>
-          <th scope="row">${hm(bl.inicio)}<small>${esc(bl.aulas)}</small></th>
-          ${DIAS.map(([id]) => cel((H.grade[id] || [])[b], b, id)).join("")}
-        </tr>${b === 0 && H.intervalo ? `<tr class="hor-int"><th scope="row">${esc(H.intervalo)}</th><td colspan="5">Intervalo</td></tr>` : ""}`).join("");
+          <th scope="row">${hm(bl.inicio)}<small>aulas ${esc(bl.aulas)}</small></th>
+          ${DIAS.map(([id]) => {
+            const x = (H.grade[id] || [])[b];
+            if (!x) return `<td>—</td>`;
+            const d = H.disciplinas[x];
+            return `<td class="${id === diaHoje ? "hoje" : ""}${estado(id, b)}"><strong>${esc(d.nome)}</strong>${d.professor ? `<small>${esc(d.professor)}</small>` : ""}</td>`;
+          }).join("")}
+        </tr>${b === 0 && H.intervalo ? `<tr class="intervalo"><th scope="row"><span class="sr-only">Intervalo</span></th><td colspan="5">Intervalo · ${esc(H.intervalo)}</td></tr>` : ""}`).join("");
     const tabela = `
-      <table class="hor-tab">
-        <thead><tr><th scope="col">Horário</th>${DIAS.map(([id, nome]) => `<th scope="col" class="${id === diaHoje ? "hoje" : ""}">${nome}${id === diaHoje ? " <em>hoje</em>" : ""}</th>`).join("")}</tr></thead>
+      <table class="grade">
+        <caption class="sr-only">Horário das aulas ${esc(cod)}, de segunda a sexta</caption>
+        <thead><tr><th scope="col">Hora</th>${DIAS.map(([id, nome]) => `<th scope="col" class="${id === diaHoje ? "hoje" : ""}">${nome}${id === diaHoje ? '<span class="sr-only"> (hoje)</span>' : ""}</th>`).join("")}</tr></thead>
         <tbody>${linhas}</tbody>
       </table>`;
     const lista = DIAS.map(([id, nome]) => `
-      <div class="hor-dia${id === diaHoje ? " hoje" : ""}">
-        <h4>${nome}${id === diaHoje ? " <em>hoje</em>" : ""}</h4>
-        ${H.blocos.map((bl, b) => { const x = (H.grade[id] || [])[b]; if (!x) return ""; const d = H.disciplinas[x]; return `<p><span>${hm(bl.inicio)}</span><strong>${esc(d.nome)}</strong>${d.professor ? `<small>${esc(d.professor)}</small>` : ""}</p>`; }).join("")}
+      <div class="dia${id === diaHoje ? " hoje" : ""}">
+        <h4>${nome}${id === diaHoje ? ' <span class="marca">hoje</span>' : ""}</h4>
+        ${H.blocos.map((bl, b) => {
+          const x = (H.grade[id] || [])[b];
+          if (!x) return "";
+          const d = H.disciplinas[x];
+          return `<p class="aula${estado(id, b)}"><span class="aula-h">${hm(bl.inicio)}</span><strong>${esc(d.nome)}</strong>${d.professor ? `<small>${esc(d.professor)}</small>` : ""}</p>`;
+        }).join("")}
       </div>`).join("");
-    $("hor-grade").innerHTML = tabela + `<div class="hor-lista">${lista}</div>`;
+    $("hor-grade").innerHTML = tabela + `<div class="dias-lista">${lista}</div>`;
 
     $("hor-disc").innerHTML = Object.entries(H.disciplinas).map(([id, d]) => {
-      const dias = DIAS.filter(([dia]) => (H.grade[dia] || []).includes(id)).map(([, nome]) => nome.slice(0, 3).toLowerCase());
-      return `<li><strong>${esc(d.nome)}</strong><span>${d.professor ? esc(d.professor) : "Professor(a) não informado(a) no horário"}</span><small>${esc(d.ch)} · ${dias.join(", ")}</small></li>`;
+      const dias = DIAS.filter(([dia]) => (H.grade[dia] || []).includes(id)).map(([, nome]) => nome.toLowerCase());
+      return `<div><dt>${esc(d.nome)}</dt><dd><span>${d.professor ? esc(d.professor) : "Professor(a) não informado(a) no horário"}</span> · ${esc(d.ch)} · ${dias.join(" e ")}</dd></div>`;
     }).join("");
+  }
+
+  /* ---------- Título III: calendário ---------- */
+
+  function renderCalendario(now) {
+    const cc = escolherCalendario(now);
+    if (!cc) return;
+    const { cod, aguardando } = cc;
+    const cal = CALS[cod], evs = calEventos[cod], hoje = dayKey(now);
+    $("calendario").hidden = false;
+    $("cal-sem").textContent = cod;
+    $("cal-fonte").innerHTML = `Calendário oficial <span class="selo">oficial</span> · fonte: ${esc(cal.fonte)}.`;
+    const aviso = $("cal-aviso");
+    aviso.hidden = !aguardando;
+    if (aguardando) aviso.textContent = `O calendário oficial de ${aguardando} ainda não foi cadastrado. Abaixo, o de ${cod}.`;
+
+    // lista
+    const lista = evs.filter((e) => mostrarPassados || e.fimK >= hoje);
+    $("cal-lista").innerHTML = lista.length ? lista.map((e) => {
+      const st = statusEv(e, hoje);
+      return `
+      <li class="ev ${st.cls}">
+        <span class="sw t-${esc(e.tipo)}" aria-hidden="true"></span>
+        <span class="ev-dt">${periodoTxt(e)}</span>
+        <span class="ev-t">${esc(e.titulo)}</span>
+        <span class="ev-st">${st.txt}</span>
+      </li>`;
+    }).join("") : `<li class="ev vazio-lista">Todas as datas deste semestre já passaram. Toque em “Mostrar encerrados” para rever o semestre.</li>`;
+    const pend = evs.filter((e) => e.fimK < hoje).length;
+    const tg = $("cal-toggle");
+    tg.textContent = mostrarPassados ? "Ocultar encerrados" : `Mostrar encerrados (${pend})`;
+    tg.setAttribute("aria-pressed", String(mostrarPassados));
+    tg.hidden = pend === 0;
+
+    // meses (reconstrói só quando o dia muda)
+    const assinatura = cod + hoje;
+    if (calAtual === assinatura) return;
+    calAtual = assinatura;
+    const porDia = {};
+    evs.forEach((e) => e.dias.forEach((k) => (porDia[k] = porDia[k] || []).push(e)));
+    const meses = cal.meses || [...new Set(evs.map((e) => e.ini.slice(0, 7)))];
+    $("cal-meses").innerHTML = meses.map((ym) => {
+      const [y, m] = ym.split("-").map(Number);
+      const nDias = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      let cells = "";
+      for (let i = 0; i < dowOf(`${ym}-01`); i++) cells += `<span class="cd" aria-hidden="true"></span>`;
+      for (let d = 1; d <= nDias; d++) {
+        const k = `${ym}-${pad(d)}`;
+        const es = porDia[k] || [];
+        const tipo = es.some((e) => e.tipo === "feriado") ? "feriado" : es[0] && es[0].tipo;
+        const cls = ["cd", dowOf(k) === 0 ? "dom" : "", tipo ? `t-${tipo} marcado` : "", k === hoje ? "hoje" : "", k < hoje ? "passou" : ""].join(" ").replace(/\s+/g, " ").trim();
+        const tit = es.map((e) => e.titulo).join(" · ");
+        cells += `<span class="${cls}"${tit ? ` title="${esc(dd(k) + " — " + tit)}"` : ""}>${d}</span>`;
+      }
+      return `
+        <div class="mes${ym === hoje.slice(0, 7) ? " mes-atual" : ""}">
+          <h4>${MESES[m - 1]}</h4>
+          <div class="mgrade">${["D", "S", "T", "Q", "Q", "S", "S"].map((l, i) => `<span class="cw${i === 0 ? " dom" : ""}" aria-hidden="true">${l}</span>`).join("")}${cells}</div>
+        </div>`;
+    }).join("");
+    const usados = [...new Set(evs.map((e) => e.tipo))];
+    $("cal-legenda").innerHTML = usados.map((t) => `<li><span class="sw t-${esc(t)}" aria-hidden="true"></span>${esc(TIPOS[t] || t)}</li>`).join("");
   }
 
   function baixarICS() {
@@ -477,19 +495,16 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
+
   function buildStatic() {
-    $("eyebrow").textContent = `Turma ${C.turma} · ${C.curso} · ${total} semestres`;
-    $("titulo").textContent = C.titulo;
-    $("subtitulo").textContent = C.subtituloFim;
-    $("data-fim").textContent = fmtLong.format(CURSO_FIM);
+    $("h-turma").textContent = C.turma;
     document.title = `Contagem regressiva · ${C.curso} ${C.turma}`;
 
     $("timeline").innerHTML = sems.map((s) => `
       <li>
-        <span class="dot">${s.n}</span>
-        <span class="t-cod">${s.codigo}</span>
-        <span class="t-dt">${fmtShort.format(s.ini)} – ${fmtShort.format(s.fim)}</span>
-        ${s.oficial ? `<span class="badge-of" title="Datas do calendário oficial">oficial</span>` : ""}
+        <span class="s-nome"><b>${s.n}º semestre</b> ${s.codigo}${s.oficial ? ' <span class="selo">oficial</span>' : ""}<small>${fmtShort.format(s.ini)} – ${fmtShort.format(s.fim)}</small></span>
+        <span class="s-pontos" aria-hidden="true"></span>
+        <span class="s-st"></span>
       </li>`).join("");
 
     $("marcos").innerHTML = C.marcos.map((m) => {
@@ -497,14 +512,14 @@
       const d = m.ponto === "inicio" ? s.ini : s.fim;
       return `
       <li data-ts="${d.getTime()}">
-        <span class="m-check" aria-hidden="true"></span>
-        <span class="m-body"><strong>${m.titulo}</strong><small>${fmtLong.format(d)}</small></span>
-        <span class="m-status"></span>
+        <span class="s-nome"><b>${esc(m.titulo)}</b><small>${fmtLong.format(d)}</small></span>
+        <span class="s-pontos" aria-hidden="true"></span>
+        <span class="s-st"></span>
       </li>`;
     }).join("");
   }
 
-  /* ---------- tema ---------- */
+  /* ---------- controles ---------- */
 
   $("tema").addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -520,10 +535,29 @@
     try {
       if (navigator.share) { await navigator.share(dados); return; }
       await navigator.clipboard.writeText(location.href);
-      const b = $("share"); b.classList.add("ok"); b.title = "Link copiado!";
+      const b = $("share"); b.classList.add("ok"); b.title = "Link copiado";
       setTimeout(() => { b.classList.remove("ok"); b.title = "Compartilhar"; }, 1800);
     } catch (e) {}
   });
+
+  // abas de índice: marca a seção visível
+  const abas = [...document.querySelectorAll(".aba")];
+  function marcarAba(id) {
+    abas.forEach((a) => (a.dataset.alvo === id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+  }
+  function secaoAtual() {
+    const linha = window.innerHeight * 0.3;
+    let atual = abas[0].dataset.alvo;
+    for (const a of abas) {
+      const el = $(a.dataset.alvo);
+      if (el && !el.hidden && el.getBoundingClientRect().top <= linha) atual = a.dataset.alvo;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) atual = abas[abas.length - 1].dataset.alvo;
+    return atual;
+  }
+  let raf = 0;
+  window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; marcarAba(secaoAtual()); }); }, { passive: true });
+  abas.forEach((a) => a.addEventListener("click", () => marcarAba(a.dataset.alvo)));
 
   /* ---------- loop de atualização automática ---------- */
 
@@ -532,13 +566,11 @@
     const now = new Date();
     renderCountdown(now);
     const minute = Math.floor(now.getTime() / 6e4);
-    if (minute !== lastMinute) { lastMinute = minute; renderSlow(now); }
+    if (minute !== lastMinute) { lastMinute = minute; renderSlow(now); marcarAba(secaoAtual()); }
   }
 
   buildStatic();
   tick();
-  // alinha o intervalo ao início de cada segundo
   setTimeout(() => { tick(); setInterval(tick, 1000); }, 1000 - (Date.now() % 1000));
-  // ao voltar para a aba (ou desbloquear o celular), atualiza na hora
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { lastMinute = -1; tick(); } });
 })();

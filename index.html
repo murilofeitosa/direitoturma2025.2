@@ -1,137 +1,130 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contagem regressiva · Direito 2025.2</title>
-  <meta name="description" content="Contagem regressiva em tempo real para a formatura em Direito da turma 2025.2.">
-  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Quanto falta para a formatura da turma 2025.2 de Direito da UniFIC Tauá, com o horário das aulas e o calendário acadêmico do semestre.">
+  <meta name="theme-color" content="#f8f8f6">
   <meta property="og:title" content="Contagem regressiva · Direito 2025.2">
-  <meta property="og:description" content="Quanto falta para a formatura? Acompanhe em tempo real.">
+  <meta property="og:description" content="Quanto falta para a formatura, a próxima aula e as datas de prova da turma.">
   <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚖️%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23f8f8f6'/%3E%3Crect x='22' y='4' width='8' height='7' fill='%23c0242b'/%3E%3Crect x='22' y='12' width='8' height='7' fill='%232650a6'/%3E%3Crect x='22' y='20' width='8' height='7' fill='%231f7a4a'/%3E%3Crect x='5' y='8' width='13' height='2' fill='%2317171b'/%3E%3Crect x='5' y='14' width='13' height='2' fill='%2317171b'/%3E%3Crect x='5' y='20' width='9' height='2' fill='%2317171b'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script>
     try {
       var t = localStorage.getItem("tema");
-      if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       document.documentElement.dataset.theme = t;
     } catch (e) {}
   </script>
 </head>
 <body>
-  <div class="bg" aria-hidden="true"></div>
+  <a class="pular" href="#hoje">Pular para o conteúdo</a>
 
-  <main class="wrap">
-    <header class="top">
-      <p class="eyebrow"><span id="eyebrow">Turma 2025.2 · Direito · 10 semestres</span></p>
-      <div class="top-actions">
-      <button id="share" class="icon-btn" type="button" aria-label="Compartilhar o link" title="Compartilhar">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-      </button>
-      <button id="tema" class="icon-btn" type="button" aria-label="Alternar tema claro/escuro">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      </button>
+  <header class="cabeca">
+    <div class="cabeca-in">
+      <p class="cabeca-t"><strong>Direito</strong> · Turma <span id="h-turma">2025.2</span></p>
+      <p class="cabeca-inst">UniFIC Tauá</p>
+      <div class="acoes">
+        <button id="share" class="icone" type="button" aria-label="Compartilhar o link do site" title="Compartilhar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+        </button>
+        <button id="tema" class="icone" type="button" aria-label="Alternar tema claro ou escuro" title="Tema claro/escuro">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+        </button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="hero" aria-labelledby="h-titulo">
-      <h1 id="h-titulo"><span id="titulo">Faltam</span></h1>
+  <div class="livro">
+    <nav class="abas" aria-label="Seções do site">
+      <a class="aba aba-hoje" href="#hoje" data-alvo="hoje">Hoje</a>
+      <a class="aba aba-horario" href="#horario" data-alvo="horario">Horário</a>
+      <a class="aba aba-calendario" href="#calendario" data-alvo="calendario">Calendário</a>
+      <a class="aba aba-curso" href="#curso" data-alvo="curso">Curso</a>
+    </nav>
 
-      <div id="contagem" class="countdown" role="timer" aria-live="off">
-        <div class="unit"><span class="num" id="c-anos">0</span><span class="lbl" id="l-anos">anos</span></div>
-        <div class="unit"><span class="num" id="c-meses">0</span><span class="lbl" id="l-meses">meses</span></div>
-        <div class="unit"><span class="num" id="c-dias">0</span><span class="lbl" id="l-dias">dias</span></div>
-        <div class="unit"><span class="num" id="c-horas">00</span><span class="lbl" id="l-horas">horas</span></div>
-        <div class="unit"><span class="num" id="c-min">00</span><span class="lbl" id="l-min">min</span></div>
-        <div class="unit unit-sec"><span class="num" id="c-seg">00</span><span class="lbl" id="l-seg">seg</span></div>
-      </div>
+    <main class="pagina">
+      <section id="hoje" class="titulo" aria-labelledby="h-hoje">
+        <h2 id="h-hoje" class="rubrica"><span class="rub-n">Título I</span> Hoje</h2>
 
-      <p class="sub"><span id="subtitulo">para a formatura</span> · <strong id="data-fim"></strong></p>
-      <p id="resumo-sr" class="sr-only" aria-live="polite"></p>
-    </section>
-
-    <section class="card" aria-labelledby="h-prog">
-      <div class="card-head">
-        <h2 id="h-prog">Progresso do curso</h2>
-        <span class="pct" id="pct">0%</span>
-      </div>
-      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar">
-        <div class="fill" id="fill"></div>
-        <div class="tick" style="left:50%" title="Metade do curso"></div>
-      </div>
-      <p class="muted" id="prog-txt"></p>
-    </section>
-
-    <section class="stats" aria-label="Números do curso">
-      <article class="stat"><span class="stat-n" id="s-dias">–</span><span class="stat-l">dias corridos restantes</span></article>
-      <article class="stat"><span class="stat-n" id="s-sem">–</span><span class="stat-l">semanas restantes</span></article>
-      <article class="stat"><span class="stat-n" id="s-aula">–</span><span class="stat-l">dias de aula restantes*</span></article>
-      <article class="stat"><span class="stat-n" id="s-semestres">–</span><span class="stat-l">semestres concluídos</span></article>
-    </section>
-
-    <section class="card" aria-labelledby="h-atual">
-      <div class="card-head">
-        <h2 id="h-atual">Agora</h2>
-        <span class="chip" id="atual-chip"></span>
-      </div>
-      <p class="atual-t" id="atual-t"></p>
-      <div class="bar bar-sm" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar-sem">
-        <div class="fill" id="fill-sem"></div>
-      </div>
-      <p class="muted" id="atual-txt"></p>
-    </section>
-
-    <section class="card" aria-labelledby="h-hor" id="hor-card" hidden>
-      <div class="card-head">
-        <h2 id="h-hor">Horário das aulas <span id="hor-sem"></span></h2>
-        <span class="chip" id="hor-chip"></span>
-      </div>
-      <p class="hor-prox" id="hor-prox"></p>
-      <div class="hor-wrap" id="hor-grade"></div>
-      <h3 class="hor-sub">Disciplinas do semestre</h3>
-      <ul class="hor-disc" id="hor-disc"></ul>
-    </section>
-
-    <section class="card" aria-labelledby="h-cal" id="cal-card" hidden>
-      <div class="card-head">
-        <h2 id="h-cal">Calendário acadêmico <span id="cal-sem"></span></h2>
-        <span class="chip chip-on">Oficial</span>
-      </div>
-      <p class="muted cal-aviso" id="cal-aviso" hidden></p>
-      <div class="cal-destaques" id="cal-destaques"></div>
-      <div class="cal-meses" id="cal-meses"></div>
-      <ul class="cal-legenda" id="cal-legenda" aria-label="Legenda"></ul>
-      <div class="cal-head-lista">
-        <h3>Eventos</h3>
-        <div class="cal-acoes">
-          <button type="button" class="btn" id="cal-toggle" aria-pressed="false">Mostrar encerrados</button>
-          <button type="button" class="btn btn-gold" id="cal-ics">Adicionar à agenda</button>
+        <div class="contagem">
+          <p class="dias"><span class="dias-n" id="c-total">–</span> <span class="dias-l" id="c-total-l">dias para a formatura</span></p>
+          <p class="relogio" id="contagem" role="timer" aria-live="off">
+            <span id="c-anos">0</span> <span id="l-anos">anos</span>,
+            <span id="c-meses">0</span> <span id="l-meses">meses</span> e
+            <span id="c-dias">0</span> <span id="l-dias">dias</span>
+            <span class="relogio-hms"><span id="c-horas">0</span> h <span id="c-min">00</span> min <span id="c-seg">00</span> s</span>
+          </p>
+          <p id="resumo-sr" class="sr-only" aria-live="polite"></p>
         </div>
-      </div>
-      <ul class="cal-lista" id="cal-lista"></ul>
-      <p class="muted cal-fonte" id="cal-fonte"></p>
-    </section>
 
-    <section class="card" aria-labelledby="h-linha">
-      <h2 id="h-linha">Linha do tempo</h2>
-      <ol class="timeline" id="timeline"></ol>
-    </section>
+        <ol class="artigos" id="artigos"></ol>
+      </section>
 
-    <section class="card" aria-labelledby="h-marcos">
-      <h2 id="h-marcos">Marcos da jornada</h2>
-      <ul class="marcos" id="marcos"></ul>
-    </section>
+      <section id="horario" class="titulo" aria-labelledby="h-hor" hidden>
+        <h2 id="h-hor" class="rubrica"><span class="rub-n">Título II</span> Horário das aulas <span id="hor-sem" class="rub-sem"></span></h2>
+        <p class="nota" id="hor-meta"></p>
+        <div id="hor-grade"></div>
+        <h3 class="capitulo">Disciplinas do semestre</h3>
+        <dl class="disciplinas" id="hor-disc"></dl>
+      </section>
 
-    <footer class="foot">
-      <p class="foot-autor">Projeto pessoal de <strong>Murilo Feitosa</strong> para a turma 2025.2 de Direito da UniFIC Tauá · <a href="https://github.com/murilofeitosa/direitoturma2025.2" target="_blank" rel="noopener">código no GitHub</a></p>
-      <p>Site não oficial, sem vínculo com a instituição. Os semestres com o selo <span class="badge-of">oficial</span> seguem o calendário da faculdade; os demais são estimativas.</p>
-      <p>* Dias de aula: dias úteis (seg–sex), sem contar os feriados nacionais, do Ceará e do calendário da UniFIC.</p>
-    </footer>
-  </main>
+      <section id="calendario" class="titulo" aria-labelledby="h-cal" hidden>
+        <h2 id="h-cal" class="rubrica"><span class="rub-n">Título III</span> Calendário acadêmico <span id="cal-sem" class="rub-sem"></span></h2>
+        <p class="nota" id="cal-fonte"></p>
+        <p class="aviso" id="cal-aviso" hidden></p>
+
+        <div class="cal-barra">
+          <h3 class="capitulo">Datas</h3>
+          <div class="cal-acoes">
+            <button type="button" class="botao" id="cal-toggle" aria-pressed="false">Mostrar encerrados</button>
+            <button type="button" class="botao botao-forte" id="cal-ics">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>
+              Adicionar à agenda
+            </button>
+          </div>
+        </div>
+        <ul class="eventos" id="cal-lista"></ul>
+
+        <h3 class="capitulo">Meses</h3>
+        <div class="meses" id="cal-meses"></div>
+        <ul class="legenda" id="cal-legenda" aria-label="Legenda das cores"></ul>
+      </section>
+
+      <section id="curso" class="titulo" aria-labelledby="h-curso">
+        <h2 id="h-curso" class="rubrica"><span class="rub-n">Título IV</span> O curso</h2>
+
+        <div class="progresso">
+          <p class="progresso-t"><span id="pct">0%</span> do tempo letivo cumprido</p>
+          <div class="barra" role="progressbar" aria-label="Progresso do curso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><div class="barra-fill" id="fill"></div></div>
+          <p class="nota" id="prog-txt"></p>
+        </div>
+
+        <dl class="indice">
+          <div><dt>Semanas</dt><dd id="s-sem">–</dd></div>
+          <div><dt>Dias de aula restantes*</dt><dd id="s-aula">–</dd></div>
+          <div><dt>Semestres concluídos</dt><dd id="s-semestres">–</dd></div>
+        </dl>
+
+        <h3 class="capitulo">Sumário dos semestres</h3>
+        <ol class="sumario" id="timeline"></ol>
+
+        <h3 class="capitulo">Marcos</h3>
+        <ul class="sumario" id="marcos"></ul>
+      </section>
+
+      <footer class="rodape">
+        <p class="rodape-autor">Projeto pessoal de <strong>Murilo Feitosa</strong> para a turma 2025.2 de Direito da UniFIC Tauá · <a href="https://github.com/murilofeitosa/direitoturma2025.2" target="_blank" rel="noopener">código no GitHub</a></p>
+        <p><em>Parágrafo único.</em> Site não oficial, sem vínculo com a instituição. Os semestres marcados como <span class="selo">oficial</span> seguem o calendário da faculdade; os demais são estimativas.</p>
+        <p>* Dias de aula: dias úteis (seg–sex), sem contar os feriados nacionais, do Ceará e do calendário da UniFIC.</p>
+      </footer>
+    </main>
+  </div>
 
   <script src="config.js"></script>
   <script src="app.js"></script>
