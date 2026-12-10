@@ -31,10 +31,9 @@ Depois é só fazer commit na `main`, e o site é republicado automaticamente.
 
 ## Publicação (GitHub Pages)
 
-O workflow fica em `.github/workflows/pages.yml` e publica a cada push na `main`.
+O site é publicado direto da branch `main` (Settings → Pages → *Deploy from a branch*). Cada commit na `main` atualiza o endereço em 1 a 2 minutos:
 
-Na primeira vez, no repositório: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-O endereço será `https://murilofeitosa.github.io/direitoturma2025.2/`.
+**https://murilofeitosa.github.io/direitoturma2025.2/**
 
 ## Testar localmente
 
