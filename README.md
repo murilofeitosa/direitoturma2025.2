@@ -14,6 +14,7 @@ Site estático (HTML + CSS + JS puro): sem build, sem dependências. Atualiza so
   - grade dos meses com as mesmas cores da legenda do cartaz da faculdade;
   - lista de eventos com contagem de dias (os já encerrados ficam ocultos, com botão para mostrar);
   - botão **Adicionar à agenda**, que baixa um arquivo `.ics` para importar no Google Agenda, no Outlook ou no calendário do celular.
+- **Horário das aulas** do semestre (disciplina e professor por dia), com destaque do dia de hoje e da próxima aula; no celular vira uma lista por dia.
 - **Linha do tempo** dos 10 semestres; os que seguem calendário oficial aparecem com o selo *oficial*.
 - Botão **compartilhar** (abre o compartilhamento do celular ou copia o link).
 - Tema claro/escuro.
@@ -26,6 +27,8 @@ Tudo fica em `config.js`:
 2. **Novo calendário oficial:** dentro de `calendarios`, copie o bloco `"2026.2"`, troque a chave (ex.: `"2027.1"`), os `meses` e os `eventos`. O site passa a mostrar sozinho o calendário do semestre em curso (ou do próximo, durante o recesso).
 
 Cada evento usa `data` (um dia) ou `inicio` + `fim` (período). Para períodos que pulam dias, como semana de prova só em dias úteis, informe também `dias` com a lista exata. Os tipos disponíveis são `pedagogico`, `aula-magna`, `jornada`, `prova`, `conejur`, `simulado`, `feriado`, `reposicao`, `finais` e `evento`.
+
+O horário das aulas fica em `horarios`: cadastre as disciplinas uma vez e monte a `grade` de cada dia.
 
 Depois é só fazer commit na `main`, e o site é republicado automaticamente.
 

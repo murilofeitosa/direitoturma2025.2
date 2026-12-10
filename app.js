@@ -219,6 +219,7 @@
         : dias === 1 ? "amanhã" : `em ${fmtNum.format(dias)} dias`;
     });
 
+    renderHorario(now);
     renderCalendario(now);
 
     const b = breakdown(now, done ? now : CURSO_FIM);
@@ -358,6 +359,95 @@
     $("cal-toggle").textContent = mostrarPassados ? "Ocultar encerrados" : `Mostrar encerrados (${pend})`;
     $("cal-toggle").setAttribute("aria-pressed", String(mostrarPassados));
     $("cal-toggle").hidden = pend === 0;
+  }
+
+  /* ---------- horário das aulas ---------- */
+
+  const HORS = C.horarios || {};
+  const DIAS = [["seg", "Segunda", 1], ["ter", "Terça", 2], ["qua", "Quarta", 3], ["qui", "Quinta", 4], ["sex", "Sexta", 5]];
+  const hm = (t) => t.replace(":", "h");
+  let horAtual = null;
+
+  function proximaAula(H, sem, now) {
+    if (!sem) return null;
+    const hoje = dayKey(now);
+    const agoraMin = (() => { const d = new Date(now.getTime() - 3 * 36e5); return d.getUTCHours() * 60 + d.getUTCMinutes(); })();
+    const ini = dayKey(sem.ini), fim = dayKey(sem.fim);
+    for (let i = 0; i < 21; i++) {
+      const k = addDays(hoje, i);
+      if (k < ini) continue;
+      if (k > fim) return null;
+      const dia = DIAS.find((d) => d[2] === dowOf(k));
+      if (!dia || FERIADOS.has(k)) continue;
+      const aulas = H.grade[dia[0]] || [];
+      for (let b = 0; b < H.blocos.length; b++) {
+        if (!aulas[b]) continue;
+        const [h, m] = H.blocos[b].inicio.split(":").map(Number);
+        const fimBloco = b + 1 < H.blocos.length ? (() => { const [h2, m2] = H.blocos[b + 1].inicio.split(":").map(Number); return h2 * 60 + m2 - 20; })() : h * 60 + m + 90;
+        if (i === 0 && agoraMin >= fimBloco) continue;
+        const emAula = i === 0 && agoraMin >= h * 60 + m;
+        return { k, i, b, disc: H.disciplinas[aulas[b]], emAula };
+      }
+    }
+    return null;
+  }
+
+  function renderHorario(now) {
+    const codigos = Object.keys(HORS).sort();
+    if (!codigos.length) return;
+    const sit = situacao(now);
+    const alvo = sit.tipo === "aula" ? sit.sem.codigo : null;
+    const cod = alvo && HORS[alvo] ? alvo : codigos.filter((c) => !alvo || c <= alvo).pop() || codigos[codigos.length - 1];
+    const H = HORS[cod], sem = sems.find((s) => s.codigo === cod), hoje = dayKey(now);
+    const emCurso = sem && now >= sem.ini && now <= sem.fim;
+    $("hor-card").hidden = false;
+    $("hor-sem").textContent = cod;
+    $("hor-chip").textContent = `${H.turno} · ${H.periodo}`;
+
+    const p = emCurso ? proximaAula(H, sem, now) : null;
+    let txt;
+    if (!emCurso) txt = sem && now > sem.fim ? `O semestre ${cod} foi encerrado. Este era o horário da turma.` : `Horário previsto para ${cod}.`;
+    else if (!p) txt = "Não há mais aulas regulares previstas neste semestre.";
+    else {
+      const quando = p.i === 0 ? "hoje" : p.i === 1 ? "amanhã" : `${DOW[dowOf(p.k)]}, ${dd(p.k)}`;
+      const quem = p.disc.professor ? ` · ${esc(p.disc.professor)}` : "";
+      txt = p.emAula
+        ? `<span class="hor-live">Em aula agora</span> <strong>${esc(p.disc.nome)}</strong>${quem}`
+        : `Próxima aula: <strong>${esc(p.disc.nome)}</strong>${quem} · ${quando} às ${hm(H.blocos[p.b].inicio)}`;
+    }
+    $("hor-prox").innerHTML = txt;
+
+    const assinatura = cod + hoje + (p ? p.k + p.b : "");
+    if (horAtual === assinatura) return;
+    horAtual = assinatura;
+    const diaHoje = emCurso ? (DIAS.find((d) => d[2] === dowOf(hoje)) || [])[0] : null;
+    const cel = (id, b, dia) => {
+      if (!id) return `<td class="hor-vazio">—</td>`;
+      const d = H.disciplinas[id];
+      const prox = p && p.b === b && DIAS.find((x) => x[2] === dowOf(p.k))[0] === dia && p.i === 0;
+      return `<td class="${dia === diaHoje ? "hoje" : ""}${prox ? " prox" : ""}"><strong>${esc(d.nome)}</strong>${d.professor ? `<small>${esc(d.professor)}</small>` : ""}</td>`;
+    };
+    const linhas = H.blocos.map((bl, b) => `
+        <tr>
+          <th scope="row">${hm(bl.inicio)}<small>${esc(bl.aulas)}</small></th>
+          ${DIAS.map(([id]) => cel((H.grade[id] || [])[b], b, id)).join("")}
+        </tr>${b === 0 && H.intervalo ? `<tr class="hor-int"><th scope="row">${esc(H.intervalo)}</th><td colspan="5">Intervalo</td></tr>` : ""}`).join("");
+    const tabela = `
+      <table class="hor-tab">
+        <thead><tr><th scope="col">Horário</th>${DIAS.map(([id, nome]) => `<th scope="col" class="${id === diaHoje ? "hoje" : ""}">${nome}${id === diaHoje ? " <em>hoje</em>" : ""}</th>`).join("")}</tr></thead>
+        <tbody>${linhas}</tbody>
+      </table>`;
+    const lista = DIAS.map(([id, nome]) => `
+      <div class="hor-dia${id === diaHoje ? " hoje" : ""}">
+        <h4>${nome}${id === diaHoje ? " <em>hoje</em>" : ""}</h4>
+        ${H.blocos.map((bl, b) => { const x = (H.grade[id] || [])[b]; if (!x) return ""; const d = H.disciplinas[x]; return `<p><span>${hm(bl.inicio)}</span><strong>${esc(d.nome)}</strong>${d.professor ? `<small>${esc(d.professor)}</small>` : ""}</p>`; }).join("")}
+      </div>`).join("");
+    $("hor-grade").innerHTML = tabela + `<div class="hor-lista">${lista}</div>`;
+
+    $("hor-disc").innerHTML = Object.entries(H.disciplinas).map(([id, d]) => {
+      const dias = DIAS.filter(([dia]) => (H.grade[dia] || []).includes(id)).map(([, nome]) => nome.slice(0, 3).toLowerCase());
+      return `<li><strong>${esc(d.nome)}</strong><span>${d.professor ? esc(d.professor) : "Professor(a) não informado(a) no horário"}</span><small>${esc(d.ch)} · ${dias.join(", ")}</small></li>`;
+    }).join("");
   }
 
   function baixarICS() {

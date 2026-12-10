@@ -45,6 +45,38 @@ window.CONFIG = {
   ],
 
   /* ------------------------------------------------------------
+     Horário das aulas por semestre.
+     `grade`: para cada dia (seg..sex), a disciplina de cada bloco
+     (na mesma ordem de `blocos`). Use null quando não houver aula.
+     ------------------------------------------------------------ */
+  horarios: {
+    "2026.2": {
+      turno: "Noite",
+      periodo: "3º período",
+      blocos: [
+        { inicio: "18:30", aulas: "A/B" },
+        { inicio: "20:20", aulas: "C/D" }
+      ],
+      intervalo: "20h – 20h20",
+      disciplinas: {
+        penal3: { nome: "Direito Penal III", professor: "Prof. Maycon Sousa", ch: "80h · 4 CD" },
+        const2: { nome: "Direito Constitucional II", professor: "Prof. Luciano da Silva", ch: "80h · 4 CD" },
+        tgp: { nome: "Teoria Geral do Processo", professor: "Prof. Dawid Guilherme", ch: "80h · 4 CD" },
+        civil2: { nome: "Direito Civil II", professor: "Profa. Camila Machado", ch: "80h · 4 CD" },
+        metodologia: { nome: "Metodologia do Trabalho Científico", professor: "", ch: "40h · 2 CD" },
+        dh: { nome: "Direitos Humanos", professor: "", ch: "40h · 2 CD" }
+      },
+      grade: {
+        seg: ["penal3", "civil2"],
+        ter: ["const2", "tgp"],
+        qua: ["const2", "civil2"],
+        qui: ["tgp", "metodologia"],
+        sex: ["penal3", "dh"]
+      }
+    }
+  },
+
+  /* ------------------------------------------------------------
      Calendários acadêmicos oficiais.
      Cada evento tem `data` (um dia) OU `inicio` + `fim` (período).
      Para períodos com dias específicos (ex.: provas só em dias
