@@ -1,0 +1,479 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T18:53:27+00:00",
+  "title": "Design System: Direito · Turma 2025.2",
+  "extensions": {
+    "colorMeta": {
+      "papel": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "darkTheme": "#161616",
+        "canonical": "oklch(97.9% 0.003 106)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#222220",
+          "#3b3b39",
+          "#555554",
+          "#7a7a79",
+          "#9e9e9d",
+          "#c7c7c5",
+          "#eeeeed"
+        ]
+      },
+      "papel-2": {
+        "role": "neutral",
+        "displayName": "Papel Dobrado",
+        "darkTheme": "#1f1f1f",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#222220",
+          "#3b3b39",
+          "#555554",
+          "#7a7a79",
+          "#9e9e9d",
+          "#c7c7c5",
+          "#eeeeed"
+        ]
+      },
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "darkTheme": "#ececea",
+        "canonical": "oklch(20.6% 0.008 286)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#212125",
+          "#3a3a3f",
+          "#55555a",
+          "#7a7a7f",
+          "#9e9ea3",
+          "#c7c7cc",
+          "#eeeef2"
+        ]
+      },
+      "tinta-2": {
+        "role": "neutral",
+        "displayName": "Tinta Diluída",
+        "darkTheme": "#a4a4ac",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#212125",
+          "#3a3a3f",
+          "#55555a",
+          "#7a7a7f",
+          "#9e9ea3",
+          "#c7c7cc",
+          "#eeeef2"
+        ]
+      },
+      "fio": {
+        "role": "neutral",
+        "displayName": "Fio",
+        "darkTheme": "#363636",
+        "canonical": "oklch(87.4% 0.009 107)",
+        "tonalRamp": [
+          "#0b0b09",
+          "#22221d",
+          "#3b3b35",
+          "#565650",
+          "#7b7b74",
+          "#9f9f98",
+          "#c8c8c1",
+          "#efefea"
+        ]
+      },
+      "fio-forte": {
+        "role": "neutral",
+        "displayName": "Fio Forte",
+        "darkTheme": "#ececea",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#212125",
+          "#3a3a3f",
+          "#55555a",
+          "#7a7a7f",
+          "#9e9ea3",
+          "#c7c7cc",
+          "#eeeef2"
+        ]
+      },
+      "rubrica": {
+        "role": "primary",
+        "displayName": "Rubrica Vermelha",
+        "darkTheme": "#f0625d",
+        "canonical": "oklch(49.3% 0.186 26)",
+        "tonalRamp": [
+          "#200000",
+          "#500000",
+          "#770002",
+          "#a10c16",
+          "#ca4842",
+          "#e9796f",
+          "#ffaba1",
+          "#ffe2dd"
+        ]
+      },
+      "aba-hoje": {
+        "role": "secondary",
+        "displayName": "Vermelho Hoje",
+        "darkTheme": "#d9363c",
+        "canonical": "oklch(52.5% 0.191 25)",
+        "tonalRamp": [
+          "#1f0001",
+          "#4e0000",
+          "#760009",
+          "#9f101c",
+          "#cf4240",
+          "#ed746e",
+          "#ffa89f",
+          "#ffe1dc"
+        ]
+      },
+      "aba-horario": {
+        "role": "secondary",
+        "displayName": "Azul Horário",
+        "darkTheme": "#3d6cc9",
+        "canonical": "oklch(45.2% 0.147 263)",
+        "tonalRamp": [
+          "#010922",
+          "#021b55",
+          "#12347c",
+          "#264fa5",
+          "#5178c3",
+          "#7c9edf",
+          "#acc8fc",
+          "#e2efff"
+        ]
+      },
+      "aba-calendario": {
+        "role": "secondary",
+        "displayName": "Verde Calendário",
+        "darkTheme": "#237f4d",
+        "canonical": "oklch(51.5% 0.113 155)",
+        "tonalRamp": [
+          "#001005",
+          "#002c10",
+          "#004825",
+          "#0f663b",
+          "#3f8c5f",
+          "#70af87",
+          "#a3d5b4",
+          "#def5e5"
+        ]
+      },
+      "aba-curso": {
+        "role": "secondary",
+        "displayName": "Ocre Curso",
+        "darkTheme": "#d1922c",
+        "canonical": "oklch(61.0% 0.125 72)",
+        "tonalRamp": [
+          "#140800",
+          "#351a00",
+          "#553100",
+          "#774a00",
+          "#a56d0d",
+          "#c9934a",
+          "#ecbe84",
+          "#ffebcf"
+        ]
+      },
+      "aba-txt": {
+        "role": "secondary",
+        "displayName": "Texto de Aba",
+        "darkTheme": "#ffffff"
+      },
+      "aba-curso-txt": {
+        "role": "secondary",
+        "displayName": "Texto da Aba Curso",
+        "darkTheme": "#1c1404"
+      },
+      "ok": {
+        "role": "neutral",
+        "displayName": "Verde Confirmado",
+        "darkTheme": "#4fb07c",
+        "tonalRamp": [
+          "#001005",
+          "#002c10",
+          "#004825",
+          "#0f663b",
+          "#3f8c5f",
+          "#70af87",
+          "#a3d5b4",
+          "#def5e5"
+        ]
+      },
+      "c-pedagogico": {
+        "role": "tertiary",
+        "displayName": "Tipo de evento: pedagogico",
+        "darkTheme": "#4fb062"
+      },
+      "c-aula-magna": {
+        "role": "tertiary",
+        "displayName": "Tipo de evento: aula-magna",
+        "darkTheme": "#a273d6"
+      },
+      "c-jornada": {
+        "role": "tertiary",
+        "displayName": "Tipo de evento: jornada",
+        "darkTheme": "#d18a2e"
+      },
+      "c-prova": {
+        "role": "tertiary",
+        "displayName": "Tipo de evento: prova",
+        "darkTheme": "#5b86de"
+      },
+      "c-conejur": {
+        "role": "tertiary",
+        "displayName": "Tipo de evento: conejur",
+        "darkTheme": "#33a3bd"
+      },
+      "c-simulado": {
+        "role": "tertiary",
+        "displayName": "Tipo de evento: simulado",
+        "darkTheme": "#e27237"
+      },
+      "c-feriado": {
+        "role": "tertiary",
+        "displayName": "Tipo de evento: feriado",
+        "darkTheme": "#e3494f"
+      },
+      "c-reposicao": {
+        "role": "tertiary",
+        "displayName": "Tipo de evento: reposicao",
+        "darkTheme": "#d65a9c"
+      },
+      "c-finais": {
+        "role": "tertiary",
+        "displayName": "Tipo de evento: finais",
+        "darkTheme": "#8a8a95"
+      },
+      "c-evento": {
+        "role": "tertiary",
+        "displayName": "Tipo de evento: evento",
+        "darkTheme": "#b3a271"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Só o número de dias até a formatura."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Rubrica de cada Título (Título I…IV)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Capítulos dentro de um Título e cabeçalhos de dia e mês."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prosa dos artigos e do sumário."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Notas de fonte e estimativa, avisos."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Abas e cabeçalho corrido."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "Carimbos próxima, em aula, hoje, oficial."
+      }
+    },
+    "shadows": [
+      {
+        "name": "anel-hoje",
+        "value": "inset 0 0 0 2px var(--tinta)",
+        "purpose": "Anel interno do dia de hoje nos mini-meses; não é elevação."
+      },
+      {
+        "name": "anel-hoje-marcado",
+        "value": "inset 0 0 0 2px var(--tinta), inset 0 0 0 3px var(--papel)",
+        "purpose": "Dia de hoje que também é dia marcado."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-saida",
+        "value": "ease-out",
+        "purpose": "Hover de cor e fundo (0.15–0.18s) em abas, botões e ícones."
+      },
+      {
+        "name": "ease-aba",
+        "value": "cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "Largura das abas de desktop (0.2s) e preenchimento das barras (0.6s)."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition: none; scroll-behavior: auto",
+        "purpose": "Com prefers-reduced-motion: reduce tudo é instantâneo; caso contrário rolagem suave."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mini",
+        "value": "max-width: 22rem"
+      },
+      {
+        "name": "celular",
+        "value": "max-width: 40rem"
+      },
+      {
+        "name": "desktop",
+        "value": "min-width: 52rem"
+      }
+    ],
+    "focus": {
+      "value": "outline: 2px solid var(--aba-horario); outline-offset: 3px; border-radius: 2px",
+      "purpose": "Anel de foco global (:focus-visible)."
+    },
+    "darkTheme": {
+      "selector": ":root[data-theme=\"dark\"]",
+      "note": "Papel invertido; valores em colorMeta[*].darkTheme. Tema inicial segue prefers-color-scheme e é salvo em localStorage('tema')."
+    }
+  },
+  "components": [
+    {
+      "name": "Abas de índice (desktop)",
+      "kind": "nav",
+      "refersTo": "aba-desktop",
+      "description": "Componente assinatura: abas de borda coloridas, texto vertical, a ativa salta mais da página.",
+      "html": "<nav class=\"ds-abas\"><a class=\"ds-aba ds-hoje\" href=\"#\" aria-current=\"true\">Hoje</a><a class=\"ds-aba ds-horario\" href=\"#\">Horário</a><a class=\"ds-aba ds-calendario\" href=\"#\">Calendário</a><a class=\"ds-aba ds-curso\" href=\"#\">Curso</a></nav>",
+      "css": ".ds-abas { display:flex; flex-direction:column; gap:.375rem; } .ds-aba { --c:var(--aba-hoje, #c0242b); writing-mode:vertical-rl; display:grid; place-items:center; width:2.5rem; padding:1rem 0; background:var(--c); color:#fff; border-radius:0 6px 6px 0; font:600 .8125rem/1 \"Source Sans 3\", system-ui, sans-serif; letter-spacing:.04em; text-transform:uppercase; text-decoration:none; transition:width .2s cubic-bezier(.2,.8,.2,1), background-color .18s ease-out; } .ds-horario { --c:var(--aba-horario, #2650a6); } .ds-calendario { --c:var(--aba-calendario, #1f7a4a); } .ds-curso { --c:var(--aba-curso, #b07514); color:#1c1404; } .ds-aba:hover { width:2.85rem; background:color-mix(in srgb, var(--c) 85%, #17171b); } .ds-curso:hover { background:color-mix(in srgb, var(--c) 82%, #fff); } .ds-aba:focus-visible { outline:2px solid #2650a6; outline-offset:3px; } .ds-aba[aria-current=\"true\"] { width:3.25rem; }"
+    },
+    {
+      "name": "Abas de índice (celular)",
+      "kind": "nav",
+      "refersTo": "aba-mobile",
+      "description": "Fileira fixa de quatro abas com borda superior colorida; a ativa é preenchida.",
+      "html": "<nav class=\"ds-abas-m\"><a class=\"ds-am ds-hoje\" href=\"#\" aria-current=\"true\">Hoje</a><a class=\"ds-am ds-horario\" href=\"#\">Horário</a><a class=\"ds-am ds-calendario\" href=\"#\">Calendário</a><a class=\"ds-am ds-curso\" href=\"#\">Curso</a></nav>",
+      "css": ".ds-abas-m { display:grid; grid-template-columns:repeat(4,1fr); background:var(--papel, #f8f8f6); border-bottom:1px solid var(--fio, #d6d6cf); } .ds-am { --c:var(--aba-hoje, #c0242b); display:block; padding:.7rem .25rem .6rem; text-align:center; text-decoration:none; font:600 .8125rem/1 \"Source Sans 3\", system-ui, sans-serif; letter-spacing:.04em; text-transform:uppercase; color:var(--tinta-2, #54545c); border-top:4px solid var(--c); transition:background-color .18s ease-out, color .18s ease-out; } .ds-abas-m .ds-horario { --c:var(--aba-horario, #2650a6); } .ds-abas-m .ds-calendario { --c:var(--aba-calendario, #1f7a4a); } .ds-abas-m .ds-curso { --c:var(--aba-curso, #b07514); } .ds-am:hover { color:var(--tinta, #17171b); background:var(--papel-2, #eeeeea); } .ds-am:focus-visible { outline:2px solid #2650a6; outline-offset:3px; } .ds-am[aria-current=\"true\"] { background:var(--c); color:#fff; } .ds-abas-m .ds-curso[aria-current=\"true\"] { color:#1c1404; }"
+    },
+    {
+      "name": "Rubrica de Título",
+      "kind": "custom",
+      "refersTo": "rubrica",
+      "description": "Cabeçalho de seção com o número do Título em vermelho.",
+      "html": "<h2 class=\"ds-rubrica\"><span class=\"ds-rub-n\">Título II</span> Horário das aulas <span class=\"ds-rub-sem\">2026.2</span></h2>",
+      "css": ".ds-rubrica { margin:0; font:700 1.75rem/1.15 \"Source Serif 4\", Georgia, serif; letter-spacing:-0.015em; color:var(--tinta, #17171b); } .ds-rub-n { color:var(--rubrica, #b3191f); } .ds-rub-n::after { content:' · '; color:var(--fio, #d6d6cf); font-weight:400; } .ds-rub-sem { color:var(--tinta-2, #54545c); font-weight:400; }"
+    },
+    {
+      "name": "Artigo",
+      "kind": "custom",
+      "refersTo": "rubrica",
+      "description": "Fato do dia numerado como artigo, com nota opcional.",
+      "html": "<ol class=\"ds-artigos\"><li class=\"ds-art\"><p><span class=\"ds-art-n\">Art. 1º</span> A formatura está prevista para <strong>28 de junho de 2030</strong>.<span class=\"ds-nota\">Data estimada; muda quando sair o calendário oficial.</span></p></li></ol>",
+      "css": ".ds-artigos { list-style:none; margin:0; padding:0; } .ds-art { padding:.9rem 0; border-bottom:1px solid var(--fio, #d6d6cf); font:400 1.0625rem/1.55 \"Source Serif 4\", Georgia, serif; color:var(--tinta, #17171b); } .ds-art p { margin:0; max-width:62ch; } .ds-art-n { font-weight:700; color:var(--rubrica, #b3191f); margin-right:.3rem; } .ds-art strong { font-weight:600; } .ds-nota { display:block; margin-top:.3rem; font:400 .9375rem/1.45 \"Source Sans 3\", system-ui, sans-serif; color:var(--tinta-2, #54545c); }"
+    },
+    {
+      "name": "Botão",
+      "kind": "button",
+      "refersTo": "botao",
+      "description": "Ação secundária de seção, ex. mostrar encerrados.",
+      "html": "<button type=\"button\" class=\"ds-botao\">Mostrar encerrados</button>",
+      "css": ".ds-botao { display:inline-flex; align-items:center; gap:.4rem; cursor:pointer; padding:.5rem .8rem; font:600 .875rem/1 \"Source Sans 3\", system-ui, sans-serif; color:var(--tinta, #17171b); background:var(--papel, #f8f8f6); border:1px solid var(--fio, #d6d6cf); border-radius:4px; transition:background-color .15s ease-out, border-color .15s ease-out; } .ds-botao:hover { background:var(--papel-2, #eeeeea); border-color:var(--tinta-2, #54545c); } .ds-botao:focus-visible { outline:2px solid #2650a6; outline-offset:3px; } .ds-botao:active { transform:translateY(1px); }"
+    },
+    {
+      "name": "Botão forte",
+      "kind": "button",
+      "refersTo": "botao-forte",
+      "description": "Ação principal da seção Calendário (exportar .ics).",
+      "html": "<button type=\"button\" class=\"ds-botao-forte\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15\" rx=\"1.5\"/><path d=\"M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5\"/></svg>Adicionar à agenda</button>",
+      "css": ".ds-botao-forte { display:inline-flex; align-items:center; gap:.4rem; cursor:pointer; padding:.5rem .8rem; font:600 .875rem/1 \"Source Sans 3\", system-ui, sans-serif; color:#fff; background:var(--aba-calendario, #1f7a4a); border:1px solid var(--aba-calendario, #1f7a4a); border-radius:4px; transition:background-color .15s ease-out; } .ds-botao-forte:hover { background:color-mix(in srgb, var(--aba-calendario, #1f7a4a) 85%, #000); border-color:transparent; } .ds-botao-forte:focus-visible { outline:2px solid #2650a6; outline-offset:3px; } .ds-botao-forte:active { transform:translateY(1px); }"
+    },
+    {
+      "name": "Carimbos",
+      "kind": "chip",
+      "refersTo": "marca",
+      "description": "Marca sólida (próxima, em aula, hoje) e selo de contorno (oficial).",
+      "html": "<span class=\"ds-marca\">hoje</span> <span class=\"ds-marca ds-prox\">próxima</span> <span class=\"ds-marca ds-agora\">em aula</span> <span class=\"ds-selo\">oficial</span>",
+      "css": ".ds-marca, .ds-selo { display:inline-block; padding:.05rem .35rem; vertical-align:1px; font:700 .625rem/1.3 \"Source Sans 3\", system-ui, sans-serif; letter-spacing:.06em; text-transform:uppercase; border-radius:2px; } .ds-marca { color:var(--papel, #f8f8f6); background:var(--tinta, #17171b); } .ds-prox { color:#fff; background:var(--aba-horario, #2650a6); } .ds-agora { color:#fff; background:var(--ok, #1f7a4a); } .ds-selo { color:var(--ok, #1f7a4a); border:1px solid currentColor; }"
+    },
+    {
+      "name": "Linha de evento",
+      "kind": "custom",
+      "refersTo": "rubrica",
+      "description": "Item da lista de datas do calendário, com amostra de tipo e status tabular.",
+      "html": "<ul class=\"ds-eventos\"><li class=\"ds-ev ds-atual\"><span class=\"ds-sw\" style=\"--c:#2650a6\"></span><span class=\"ds-ev-dt\">07/12 – 11/12</span><span class=\"ds-ev-t\">AV3</span><span class=\"ds-ev-st\">em andamento</span></li><li class=\"ds-ev\"><span class=\"ds-sw\" style=\"--c:#b8337c\"></span><span class=\"ds-ev-dt\">14/12 – 15/12</span><span class=\"ds-ev-t\">Reposições</span><span class=\"ds-ev-st\">em 4 dias</span></li></ul>",
+      "css": ".ds-eventos { list-style:none; margin:0; padding:0; border-top:1px solid var(--fio-forte, #17171b); } .ds-ev { display:grid; grid-template-columns:.6rem 6.5rem 1fr auto; align-items:baseline; column-gap:.75rem; padding:.65rem 0; border-bottom:1px solid var(--fio, #d6d6cf); color:var(--tinta, #17171b); } .ds-sw { align-self:center; width:.6rem; height:.6rem; background:var(--c); border-radius:1px; } .ds-ev-dt { font:600 .875rem/1.3 \"Source Sans 3\", system-ui, sans-serif; font-variant-numeric:tabular-nums; color:var(--tinta-2, #54545c); } .ds-ev-t { font:400 1rem/1.35 \"Source Serif 4\", Georgia, serif; } .ds-ev-st { font:600 .8125rem/1.3 \"Source Sans 3\", system-ui, sans-serif; color:var(--tinta-2, #54545c); white-space:nowrap; font-variant-numeric:tabular-nums; } .ds-atual { background:color-mix(in srgb, var(--aba-calendario, #1f7a4a) 8%, transparent); } .ds-atual .ds-ev-t { font-weight:600; } .ds-atual .ds-ev-st { color:var(--aba-calendario, #1f7a4a); }"
+    },
+    {
+      "name": "Sumário com pontilhado",
+      "kind": "custom",
+      "refersTo": "rubrica",
+      "description": "Par nome/valor ligado por pontilhado de índice (Curso).",
+      "html": "<ol class=\"ds-sumario\"><li class=\"ds-done\"><span class=\"ds-s-nome\"><b>1º semestre</b> 2025.2</span><span class=\"ds-pontos\"></span><span class=\"ds-s-st\">concluído</span></li><li class=\"ds-current\"><span class=\"ds-s-nome\"><b>3º semestre</b> 2026.2</span><span class=\"ds-pontos\"></span><span class=\"ds-s-st\">95%</span></li></ol>",
+      "css": ".ds-sumario { list-style:none; margin:0; padding:0; } .ds-sumario li { display:flex; align-items:baseline; gap:.5rem; padding:.45rem 0; } .ds-s-nome { font:400 1rem/1.35 \"Source Serif 4\", Georgia, serif; color:var(--tinta, #17171b); } .ds-s-nome b { font-weight:600; } .ds-pontos { flex:1; min-width:1.5rem; border-bottom:1px dotted var(--tinta-2, #54545c); transform:translateY(-.3em); } .ds-s-st { font:600 .8125rem/1 \"Source Sans 3\", system-ui, sans-serif; white-space:nowrap; color:var(--tinta-2, #54545c); font-variant-numeric:tabular-nums; } .ds-done .ds-s-st { color:var(--ok, #1f7a4a); } .ds-done .ds-s-nome { color:var(--tinta-2, #54545c); } .ds-current .ds-s-nome b { color:var(--aba-curso, #b07514); } .ds-current .ds-s-st { color:var(--tinta, #17171b); }"
+    },
+    {
+      "name": "Contagem",
+      "kind": "custom",
+      "refersTo": "rubrica",
+      "description": "Número de dias em Display com a linha do relógio tabular.",
+      "html": "<div class=\"ds-contagem\"><p class=\"ds-dias\"><span class=\"ds-dias-n\">1.296</span> <span class=\"ds-dias-l\">dias para a formatura</span></p><p class=\"ds-relogio\"><span>3</span> anos, <span>6</span> meses e <span>18</span> dias</p></div>",
+      "css": ".ds-contagem { padding-bottom:1.5rem; border-bottom:1px solid var(--fio-forte, #17171b); color:var(--tinta, #17171b); } .ds-dias { margin:0; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.75rem; } .ds-dias-n { font:700 clamp(4rem,17vw,6rem)/.9 \"Source Serif 4\", Georgia, serif; letter-spacing:-0.035em; font-variant-numeric:lining-nums tabular-nums; } .ds-dias-l { font:400 1.375rem/1.2 \"Source Serif 4\", Georgia, serif; } .ds-relogio { margin:.9rem 0 0; font:400 1rem/1.4 \"Source Sans 3\", system-ui, sans-serif; color:var(--tinta-2, #54545c); font-variant-numeric:tabular-nums; } .ds-relogio span { color:var(--tinta, #17171b); font-weight:600; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Vade Mecum da turma",
+    "overview": "O site é lido como um código de bolso: papel fino quase branco, tinta preta densa, títulos com rubrica vermelha (\"Título I\", \"Art. 1º\") e abas de índice coloridas presas na borda da página, como as abas de dedo de um Vade Mecum. Cada seção do site é um Título; cada fato do dia é um artigo numerado; a ressalva sobre o que é oficial e o que é estimativa é o *Parágrafo único* do rodapé. A forma jurídica não é enfeite: ela organiza a leitura rápida que a turma faz no celular.\n\nO mundo recusa de propósito o padrão das páginas de contagem regressiva: número gigante sobre fundo escuro com gradiente, vidro fosco, brilho e cartões arredondados empilhados. Aqui a profundidade vem de fios finos e da hierarquia tipográfica, nunca de sombra ou transparência. O tema escuro é o mesmo livro com o papel invertido, não um segundo estilo.",
+    "keyCharacteristics": [
+      "Papel neutro e tinta quase preta; cor só nas abas, na rubrica e nos códigos de evento.",
+      "Quatro abas de borda em cores sólidas que também codificam as seções (vermelho Hoje, azul Horário, verde Calendário, ocre Curso).",
+      "Serifa de texto (Source Serif 4) para títulos e prosa; Source Sans 3 para rótulos, números tabulares e controles.",
+      "Fios de 1px no lugar de caixas; sem sombras de elevação.",
+      "Numeração jurídica (Título, Art., Parágrafo único) como estrutura do conteúdo."
+    ],
+    "rules": [
+      {
+        "name": "The Rubric Rule",
+        "body": "O vermelho da rubrica marca numeração (Título, Art., domingo) e nada mais; se um trecho vermelho não é um número ou um rótulo de numeração, está errado.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tab Code Rule",
+        "body": "Cada cor de aba pertence a uma seção. Destaques dentro de uma seção usam a cor da sua aba (azul no Horário, verde no Calendário, ocre no Curso); não se empresta cor de aba entre seções.",
+        "section": "colors"
+      },
+      {
+        "name": "The Inverted Paper Rule",
+        "body": "O tema escuro troca papel e tinta e clareia as cores para manter o contraste; nunca introduz gradiente, brilho ou cor nova.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Todo número que muda ou se alinha (contagem, relógio, horários, datas, percentuais, dias do mês) usa `font-variant-numeric: tabular-nums`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Serifa para o que se lê, Sans para o que se consulta ou se toca. Botões, abas e colunas de data ou horário nunca em serifa; a prosa dos artigos nunca em Sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Para separar, use um fio de 1px; para agrupar, use espaço. Caixa com fundo só para o aviso e para o cabeçalho da grade.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** usar a numeração jurídica para estruturar conteúdo novo: novo bloco = novo Título com rubrica; novo fato = novo artigo.",
+      "**Do** pintar destaques de uma seção com a cor da sua aba (#2650a6 no Horário, #1f7a4a no Calendário, #b07514 no Curso).",
+      "**Do** separar itens com fio de 1px `--fio` e fechar blocos com `--fio-forte`.",
+      "**Do** usar `tabular-nums` em todo número que muda ou se alinha.",
+      "**Do** rotular o que é oficial com o selo \"oficial\" e o que é estimado com nota em Tinta Diluída.",
+      "**Do** definir o par escuro de toda cor nova em `:root[data-theme=\"dark\"]`."
+    ],
+    "donts": [
+      "**Don't** usar gradiente, vidro fosco (`backdrop-filter`), brilho ou fundo escuro com contagem gigante como padrão; o escuro é só o papel invertido.",
+      "**Don't** usar sombra de elevação nem cartões arredondados empilhados; o anel interno do dia de hoje é a única exceção.",
+      "**Don't** usar a Rubrica Vermelha (#b3191f) em texto corrido, fundos ou botões.",
+      "**Don't** colocar texto branco sobre o Ocre Curso; use #1c1404.",
+      "**Don't** criar uma quinta aba ou cor de seção sem retirar outra; as quatro abas são o mapa do site.",
+      "**Don't** escrever controles ou colunas de data e horário em serifa, nem prosa em Sans."
+    ]
+  }
+}
